@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Print raw key sequences so terminal keybindings can be inspected."""
+
+import os
+import sys
+import termios
+import tty
+
+
+def describe(data: bytes) -> str:
+    text = data.decode("utf-8", errors="backslashreplace")
+    codepoints = " ".join(f"U+{ord(ch):04X}" for ch in text)
+    bytes_hex = " ".join(f"0x{byte:02X}" for byte in data)
+    return f"repr={text!r} bytes=[{bytes_hex}] codepoints=[{codepoints}]"
+
+
+def read_key() -> bytes:
+    first = os.read(sys.stdin.fileno(), 1)
+    if first == b"\x1b":
+        # Pull in the rest of an escape sequence if the terminal sends one.
+        extra = b""
+        fd = sys.stdin.fileno()
+        old_blocking = os.get_blocking(fd)
+        try:
+            os.set_blocking(fd, False)
+            while True:
+                try:
+                    chunk = os.read(fd, 32)
+                except BlockingIOError:
+                    break
+                if not chunk:
+                    break
+                extra += chunk
+        finally:
+            os.set_blocking(fd, old_blocking)
+        return first + extra
+    return first
+
+
+def main() -> int:
+    if not sys.stdin.isatty():
+        print("stdin is not a TTY; run this directly in a terminal", file=sys.stderr)
+        return 1
+
+    print("Terminal key sequence tester")
+    print(f"TERM={os.environ.get('TERM', '')}")
+    print(f"TERM_PROGRAM={os.environ.get('TERM_PROGRAM', '')}")
+    print()
+    print("Press Enter, Shift+Enter, Option+Enter, Ctrl+J, etc.")
+    print("Press Ctrl+C to exit.")
+    print()
+
+    fd = sys.stdin.fileno()
+    old = termios.tcgetattr(fd)
+
+    try:
+        tty.setraw(fd)
+        while True:
+            data = read_key()
+            if data == b"\x03":
+                print("\r\nCtrl+C received; exiting.")
+                return 0
+            print("\r\n" + describe(data), end="", flush=True)
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

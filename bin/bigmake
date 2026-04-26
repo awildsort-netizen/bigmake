@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BIGMAKE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export BIGMAKE_ROOT
+
+# shellcheck source=../lib/bigmake.sh
+. "$BIGMAKE_ROOT/lib/bigmake.sh"
+
+bigmake::main "$@"
