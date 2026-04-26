@@ -1,0 +1,81 @@
+{
+  "id": "forge_prompt",
+  "version": "0.1.0",
+  "description": "Certifies Forge-oriented shell prompt and multiline editing behavior.",
+  "capabilities": [
+    {
+      "id": "shell:forge_prompt_behavior",
+      "aliases": ["forge_prompt"],
+      "description": "Forge prompt behavior is configured and verified in the shell plugin."
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "hard",
+      "capability": "command:forge"
+    },
+    {
+      "kind": "generated",
+      "capability": "shell:forge_prompt_behavior"
+    },
+    {
+      "kind": "unsafe",
+      "capability": "mutation:shell_prompt_hooks",
+      "confirmation": "Install shell prompt hooks before certifying Forge prompt behavior?"
+    }
+  ],
+  "providers": [
+    {
+      "id": "forge_prompt.detect_forge",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_forge_prompt_detect_forge",
+      "parallel_safe": true
+    },
+    {
+      "id": "forge_prompt.detect_existing_hooks",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_forge_prompt_detect_existing_hooks",
+      "parallel_safe": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "forge_prompt.configure_zle",
+      "kind": "action",
+      "inputs": ["candidate", "capability:command:forge"],
+      "outputs": ["action_result"],
+      "function": "bigmake_feature_forge_prompt_configure_zle",
+      "side_effects": ["exports_plugin_fragment", "changes_shell_keybindings"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "forge_prompt.verify_forge_command",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_forge_prompt_verify_forge_command"
+    },
+    {
+      "id": "forge_prompt.verify_colon_prompt",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_forge_prompt_verify_colon_prompt"
+    },
+    {
+      "id": "forge_prompt.verify_multiline",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_forge_prompt_verify_multiline"
+    }
+  ],
+  "exports": {
+    "plugin": "plugin.zsh"
+  }
+}

@@ -1,0 +1,608 @@
+{
+  "brew_provider.detect_existing": {
+    "feature": "brew_provider",
+    "function": "bigmake_feature_brew_detect_existing",
+    "group": "providers",
+    "id": "brew_provider.detect_existing",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/brew_provider/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "brew_provider.install_formula": {
+    "feature": "brew_provider",
+    "function": "bigmake_feature_brew_install_formula",
+    "group": "actions",
+    "id": "brew_provider.install_formula",
+    "inputs": [
+      "candidate",
+      "capability:provider:brew"
+    ],
+    "kind": "action",
+    "manifest_path": "features/brew_provider/feature.json",
+    "outputs": [
+      "action_result"
+    ],
+    "side_effects": [
+      "installs_package"
+    ]
+  },
+  "brew_provider.install_homebrew": {
+    "feature": "brew_provider",
+    "function": "bigmake_feature_brew_install_homebrew",
+    "group": "actions",
+    "id": "brew_provider.install_homebrew",
+    "inputs": [
+      "candidate"
+    ],
+    "kind": "action",
+    "manifest_path": "features/brew_provider/feature.json",
+    "outputs": [
+      "action_result"
+    ],
+    "side_effects": [
+      "installs_package_manager",
+      "writes_user_environment"
+    ]
+  },
+  "brew_provider.official_installer": {
+    "feature": "brew_provider",
+    "function": "bigmake_feature_brew_official_installer",
+    "group": "providers",
+    "id": "brew_provider.official_installer",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/brew_provider/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "brew_provider.search": {
+    "cache": {
+      "ttl_seconds": 86400
+    },
+    "feature": "brew_provider",
+    "function": "bigmake_feature_brew_search",
+    "group": "providers",
+    "id": "brew_provider.search",
+    "inputs": [
+      "query",
+      "capability:provider:brew"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/brew_provider/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "brew_provider.verify_command": {
+    "feature": "brew_provider",
+    "function": "bigmake_feature_brew_verify_command",
+    "group": "tests",
+    "id": "brew_provider.verify_command",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/brew_provider/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "brew_provider.verify_prefix": {
+    "feature": "brew_provider",
+    "function": "bigmake_feature_brew_verify_prefix",
+    "group": "tests",
+    "id": "brew_provider.verify_prefix",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/brew_provider/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "brew_provider.verify_version": {
+    "feature": "brew_provider",
+    "function": "bigmake_feature_brew_verify_version",
+    "group": "tests",
+    "id": "brew_provider.verify_version",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/brew_provider/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "forge_prompt.configure_zle": {
+    "feature": "forge_prompt",
+    "function": "bigmake_feature_forge_prompt_configure_zle",
+    "group": "actions",
+    "id": "forge_prompt.configure_zle",
+    "inputs": [
+      "candidate",
+      "capability:command:forge"
+    ],
+    "kind": "action",
+    "manifest_path": "features/forge_prompt/feature.json",
+    "outputs": [
+      "action_result"
+    ],
+    "side_effects": [
+      "exports_plugin_fragment",
+      "changes_shell_keybindings"
+    ]
+  },
+  "forge_prompt.detect_existing_hooks": {
+    "feature": "forge_prompt",
+    "function": "bigmake_feature_forge_prompt_detect_existing_hooks",
+    "group": "providers",
+    "id": "forge_prompt.detect_existing_hooks",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/forge_prompt/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "forge_prompt.detect_forge": {
+    "feature": "forge_prompt",
+    "function": "bigmake_feature_forge_prompt_detect_forge",
+    "group": "providers",
+    "id": "forge_prompt.detect_forge",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/forge_prompt/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "forge_prompt.verify_colon_prompt": {
+    "feature": "forge_prompt",
+    "function": "bigmake_feature_forge_prompt_verify_colon_prompt",
+    "group": "tests",
+    "id": "forge_prompt.verify_colon_prompt",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/forge_prompt/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "forge_prompt.verify_forge_command": {
+    "feature": "forge_prompt",
+    "function": "bigmake_feature_forge_prompt_verify_forge_command",
+    "group": "tests",
+    "id": "forge_prompt.verify_forge_command",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/forge_prompt/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "forge_prompt.verify_multiline": {
+    "feature": "forge_prompt",
+    "function": "bigmake_feature_forge_prompt_verify_multiline",
+    "group": "tests",
+    "id": "forge_prompt.verify_multiline",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/forge_prompt/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "gh_provider.detect_existing": {
+    "feature": "gh_provider",
+    "function": "bigmake_feature_gh_detect_existing",
+    "group": "providers",
+    "id": "gh_provider.detect_existing",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/gh_provider/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "gh_provider.discover_extensions": {
+    "cache": {
+      "ttl_seconds": 86400
+    },
+    "feature": "gh_provider",
+    "function": "bigmake_feature_gh_discover_extensions",
+    "group": "providers",
+    "id": "gh_provider.discover_extensions",
+    "inputs": [
+      "query",
+      "capability:provider:gh"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/gh_provider/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "gh_provider.install_extension": {
+    "feature": "gh_provider",
+    "function": "bigmake_feature_gh_install_extension",
+    "group": "actions",
+    "id": "gh_provider.install_extension",
+    "inputs": [
+      "candidate",
+      "capability:provider:gh"
+    ],
+    "kind": "action",
+    "manifest_path": "features/gh_provider/feature.json",
+    "outputs": [
+      "action_result"
+    ],
+    "side_effects": [
+      "installs_package"
+    ]
+  },
+  "gh_provider.verify_command": {
+    "feature": "gh_provider",
+    "function": "bigmake_feature_gh_verify_command",
+    "group": "tests",
+    "id": "gh_provider.verify_command",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/gh_provider/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "gh_provider.verify_extension": {
+    "feature": "gh_provider",
+    "function": "bigmake_feature_gh_verify_extension",
+    "group": "tests",
+    "id": "gh_provider.verify_extension",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/gh_provider/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "ls_customization.configure": {
+    "feature": "ls_customization",
+    "function": "bigmake_feature_ls_configure",
+    "group": "actions",
+    "id": "ls_customization.configure",
+    "inputs": [
+      "candidate"
+    ],
+    "kind": "action",
+    "manifest_path": "features/ls_customization/feature.json",
+    "outputs": [
+      "action_result"
+    ],
+    "side_effects": [
+      "writes_user_config",
+      "exports_plugin_fragment"
+    ]
+  },
+  "ls_customization.detect_gls": {
+    "feature": "ls_customization",
+    "function": "bigmake_feature_ls_detect_gls",
+    "group": "providers",
+    "id": "ls_customization.detect_gls",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/ls_customization/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "ls_customization.detect_system": {
+    "feature": "ls_customization",
+    "function": "bigmake_feature_ls_detect_system",
+    "group": "providers",
+    "id": "ls_customization.detect_system",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/ls_customization/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "ls_customization.propose_coreutils": {
+    "feature": "ls_customization",
+    "function": "bigmake_feature_ls_propose_coreutils",
+    "group": "providers",
+    "id": "ls_customization.propose_coreutils",
+    "inputs": [
+      "query",
+      "capability:provider:brew?"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/ls_customization/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "ls_customization.verify_color": {
+    "feature": "ls_customization",
+    "function": "bigmake_feature_ls_verify_color",
+    "group": "tests",
+    "id": "ls_customization.verify_color",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/ls_customization/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "ls_customization.verify_command": {
+    "feature": "ls_customization",
+    "function": "bigmake_feature_ls_verify_command",
+    "group": "tests",
+    "id": "ls_customization.verify_command",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/ls_customization/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "ls_customization.verify_directories_first": {
+    "feature": "ls_customization",
+    "function": "bigmake_feature_ls_verify_directories_first",
+    "group": "tests",
+    "id": "ls_customization.verify_directories_first",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/ls_customization/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "ls_customization.verify_wrapper": {
+    "feature": "ls_customization",
+    "function": "bigmake_feature_ls_verify_wrapper",
+    "group": "tests",
+    "id": "ls_customization.verify_wrapper",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/ls_customization/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "npm_provider.detect_existing": {
+    "feature": "npm_provider",
+    "function": "bigmake_feature_npm_detect_existing",
+    "group": "providers",
+    "id": "npm_provider.detect_existing",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/npm_provider/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "npm_provider.install_global": {
+    "feature": "npm_provider",
+    "function": "bigmake_feature_npm_install_global",
+    "group": "actions",
+    "id": "npm_provider.install_global",
+    "inputs": [
+      "candidate",
+      "capability:provider:npm"
+    ],
+    "kind": "action",
+    "manifest_path": "features/npm_provider/feature.json",
+    "outputs": [
+      "action_result"
+    ],
+    "side_effects": [
+      "installs_package"
+    ]
+  },
+  "npm_provider.search": {
+    "cache": {
+      "ttl_seconds": 86400
+    },
+    "feature": "npm_provider",
+    "function": "bigmake_feature_npm_search",
+    "group": "providers",
+    "id": "npm_provider.search",
+    "inputs": [
+      "query",
+      "capability:provider:npm"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/npm_provider/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "npm_provider.verify_command": {
+    "feature": "npm_provider",
+    "function": "bigmake_feature_npm_verify_command",
+    "group": "tests",
+    "id": "npm_provider.verify_command",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/npm_provider/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "npm_provider.verify_global_binary": {
+    "feature": "npm_provider",
+    "function": "bigmake_feature_npm_verify_global_binary",
+    "group": "tests",
+    "id": "npm_provider.verify_global_binary",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/npm_provider/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "question_mark.discover_recent_failure": {
+    "feature": "question_mark",
+    "function": "bigmake_feature_question_mark_discover_recent_failure",
+    "group": "providers",
+    "id": "question_mark.discover_recent_failure",
+    "inputs": [
+      "query",
+      "history"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/question_mark/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "question_mark.explain": {
+    "feature": "question_mark",
+    "function": "bigmake_feature_question_mark_explain",
+    "group": "actions",
+    "id": "question_mark.explain",
+    "inputs": [
+      "candidate"
+    ],
+    "kind": "action",
+    "manifest_path": "features/question_mark/feature.json",
+    "outputs": [
+      "action_result"
+    ],
+    "side_effects": [
+      "read_only"
+    ]
+  },
+  "question_mark.offer_install": {
+    "feature": "question_mark",
+    "function": "bigmake_feature_question_mark_offer_install",
+    "group": "actions",
+    "id": "question_mark.offer_install",
+    "inputs": [
+      "candidate"
+    ],
+    "kind": "action",
+    "manifest_path": "features/question_mark/feature.json",
+    "outputs": [
+      "action_result"
+    ],
+    "side_effects": [
+      "interactive_prompt"
+    ]
+  },
+  "question_mark.parse_standalone": {
+    "feature": "question_mark",
+    "function": "bigmake_feature_question_mark_parse_standalone",
+    "group": "providers",
+    "id": "question_mark.parse_standalone",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/question_mark/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "question_mark.parse_suffix": {
+    "feature": "question_mark",
+    "function": "bigmake_feature_question_mark_parse_suffix",
+    "group": "providers",
+    "id": "question_mark.parse_suffix",
+    "inputs": [
+      "query"
+    ],
+    "kind": "provider",
+    "manifest_path": "features/question_mark/feature.json",
+    "outputs": [
+      "candidate"
+    ],
+    "parallel_safe": true
+  },
+  "question_mark.verify_standalone_lookup": {
+    "feature": "question_mark",
+    "function": "bigmake_feature_question_mark_verify_standalone_lookup",
+    "group": "tests",
+    "id": "question_mark.verify_standalone_lookup",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/question_mark/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  },
+  "question_mark.verify_suffix_lookup": {
+    "feature": "question_mark",
+    "function": "bigmake_feature_question_mark_verify_suffix_lookup",
+    "group": "tests",
+    "id": "question_mark.verify_suffix_lookup",
+    "inputs": [
+      "action_result"
+    ],
+    "kind": "test",
+    "manifest_path": "features/question_mark/feature.json",
+    "outputs": [
+      "proof"
+    ]
+  }
+}

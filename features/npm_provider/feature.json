@@ -1,0 +1,80 @@
+{
+  "id": "npm_provider",
+  "version": "0.1.0",
+  "description": "Discovers and installs global npm packages as command providers.",
+  "capabilities": [
+    {
+      "id": "command:npm",
+      "aliases": ["npm"],
+      "description": "The npm command is available on PATH."
+    },
+    {
+      "id": "provider:npm",
+      "aliases": ["node_package_manager"],
+      "description": "npm can discover and install global command packages."
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "soft",
+      "capability": "command:npm"
+    },
+    {
+      "kind": "generated",
+      "capability": "provider:npm"
+    },
+    {
+      "kind": "unsafe",
+      "capability": "mutation:npm_global_install",
+      "confirmation": "Install a global npm package before certifying this capability?"
+    }
+  ],
+  "providers": [
+    {
+      "id": "npm_provider.detect_existing",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_npm_detect_existing",
+      "parallel_safe": true
+    },
+    {
+      "id": "npm_provider.search",
+      "kind": "provider",
+      "inputs": ["query", "capability:provider:npm"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_npm_search",
+      "parallel_safe": true,
+      "cache": {
+        "ttl_seconds": 86400
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "npm_provider.install_global",
+      "kind": "action",
+      "inputs": ["candidate", "capability:provider:npm"],
+      "outputs": ["action_result"],
+      "function": "bigmake_feature_npm_install_global",
+      "side_effects": ["installs_package"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "npm_provider.verify_command",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_npm_verify_command"
+    },
+    {
+      "id": "npm_provider.verify_global_binary",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_npm_verify_global_binary"
+    }
+  ],
+  "exports": {}
+}

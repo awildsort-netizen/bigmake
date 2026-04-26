@@ -1,0 +1,103 @@
+{
+  "id": "brew_provider",
+  "version": "0.1.0",
+  "description": "Discovers, installs, verifies, and uses Homebrew as a package provider.",
+  "capabilities": [
+    {
+      "id": "command:brew",
+      "aliases": ["brew"],
+      "description": "The Homebrew command is available on PATH."
+    },
+    {
+      "id": "provider:brew",
+      "aliases": ["homebrew"],
+      "description": "Homebrew can discover, install, and verify formulae and casks."
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "generated",
+      "capability": "command:brew"
+    },
+    {
+      "kind": "generated",
+      "capability": "provider:brew"
+    },
+    {
+      "kind": "unsafe",
+      "capability": "mutation:install_homebrew",
+      "confirmation": "Install Homebrew before certifying brew capability?"
+    }
+  ],
+  "providers": [
+    {
+      "id": "brew_provider.detect_existing",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_brew_detect_existing",
+      "parallel_safe": true
+    },
+    {
+      "id": "brew_provider.official_installer",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_brew_official_installer",
+      "parallel_safe": true
+    },
+    {
+      "id": "brew_provider.search",
+      "kind": "provider",
+      "inputs": ["query", "capability:provider:brew"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_brew_search",
+      "parallel_safe": true,
+      "cache": {
+        "ttl_seconds": 86400
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "brew_provider.install_homebrew",
+      "kind": "action",
+      "inputs": ["candidate"],
+      "outputs": ["action_result"],
+      "function": "bigmake_feature_brew_install_homebrew",
+      "side_effects": ["installs_package_manager", "writes_user_environment"]
+    },
+    {
+      "id": "brew_provider.install_formula",
+      "kind": "action",
+      "inputs": ["candidate", "capability:provider:brew"],
+      "outputs": ["action_result"],
+      "function": "bigmake_feature_brew_install_formula",
+      "side_effects": ["installs_package"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "brew_provider.verify_command",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_brew_verify_command"
+    },
+    {
+      "id": "brew_provider.verify_version",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_brew_verify_version"
+    },
+    {
+      "id": "brew_provider.verify_prefix",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_brew_verify_prefix"
+    }
+  ],
+  "exports": {}
+}

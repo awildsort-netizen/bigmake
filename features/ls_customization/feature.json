@@ -1,0 +1,106 @@
+{
+  "id": "ls_customization",
+  "version": "0.1.0",
+  "description": "Certifies customized ls behavior, including color and directory-first listing.",
+  "capabilities": [
+    {
+      "id": "command:ls/customized",
+      "aliases": ["ls"],
+      "description": "The ls command is configured with certified user preferences."
+    },
+    {
+      "id": "command:ls/color",
+      "aliases": ["ls-color"],
+      "description": "ls color output is available."
+    },
+    {
+      "id": "command:ls/directories_first",
+      "aliases": ["ls-directories-first"],
+      "description": "ls can list directories before files."
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "alternative",
+      "any_of": ["command:gls", "provider:brew"]
+    },
+    {
+      "kind": "generated",
+      "capability": "command:ls/customized"
+    },
+    {
+      "kind": "unsafe",
+      "capability": "mutation:write_ls_config",
+      "confirmation": "Write ls shell configuration before certifying customized ls?"
+    }
+  ],
+  "providers": [
+    {
+      "id": "ls_customization.detect_system",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_ls_detect_system",
+      "parallel_safe": true
+    },
+    {
+      "id": "ls_customization.detect_gls",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_ls_detect_gls",
+      "parallel_safe": true
+    },
+    {
+      "id": "ls_customization.propose_coreutils",
+      "kind": "provider",
+      "inputs": ["query", "capability:provider:brew?"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_ls_propose_coreutils",
+      "parallel_safe": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "ls_customization.configure",
+      "kind": "action",
+      "inputs": ["candidate"],
+      "outputs": ["action_result"],
+      "function": "bigmake_feature_ls_configure",
+      "side_effects": ["writes_user_config", "exports_plugin_fragment"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "ls_customization.verify_command",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_ls_verify_command"
+    },
+    {
+      "id": "ls_customization.verify_color",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_ls_verify_color"
+    },
+    {
+      "id": "ls_customization.verify_directories_first",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_ls_verify_directories_first"
+    },
+    {
+      "id": "ls_customization.verify_wrapper",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_ls_verify_wrapper"
+    }
+  ],
+  "exports": {
+    "plugin": "plugin.zsh"
+  }
+}

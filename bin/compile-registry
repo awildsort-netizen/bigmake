@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Compile bigmake feature manifests into registry indexes."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FEATURES_DIR = ROOT / "features"
+BUILD_DIR = ROOT / "build"
+REGISTRY_PATH = BUILD_DIR / "registry.json"
+OPERATORS_PATH = BUILD_DIR / "operators.index.json"
+CAPABILITIES_PATH = BUILD_DIR / "capabilities.index.json"
+
+OPERATOR_GROUPS = ("providers", "actions", "tests")
+REQUIREMENT_KINDS = {"hard", "soft", "alternative", "generated", "unsafe"}
+
+
+class ManifestError(ValueError):
+    """Raised when a feature manifest is invalid."""
+
+
+def fail(message: str) -> None:
+    raise ManifestError(message)
+
+
+def require_string(value: dict[str, Any], key: str, context: str) -> str:
+    item = value.get(key)
+    if not isinstance(item, str) or not item:
+        fail(f"{context}: missing non-empty string field `{key}`")
+    return item
+
+
+def require_list(value: dict[str, Any], key: str, context: str) -> list[Any]:
+    item = value.get(key)
+    if not isinstance(item, list):
+        fail(f"{context}: missing list field `{key}`")
+    return item
+
+
+def validate_capability(capability: Any, feature_id: str) -> str:
+    if not isinstance(capability, dict):
+        fail(f"feature {feature_id}: capability entries must be objects")
+    capability_id = require_string(capability, "id", f"feature {feature_id} capability")
+    aliases = capability.get("aliases", [])
+    if not isinstance(aliases, list) or not all(isinstance(alias, str) for alias in aliases):
+        fail(f"feature {feature_id} capability {capability_id}: aliases must be a list of strings")
+    return capability_id
+
+
+def validate_requirement(requirement: Any, feature_id: str) -> None:
+    if not isinstance(requirement, dict):
+        fail(f"feature {feature_id}: requirement entries must be objects")
+    kind = require_string(requirement, "kind", f"feature {feature_id} requirement")
+    if kind not in REQUIREMENT_KINDS:
+        fail(f"feature {feature_id}: unsupported requirement kind `{kind}`")
+    if kind == "alternative":
+        any_of = requirement.get("any_of")
+        if not isinstance(any_of, list) or not any_of or not all(isinstance(item, str) and item for item in any_of):
+            fail(f"feature {feature_id}: alternative requirement must declare non-empty string list `any_of`")
+    else:
+        require_string(requirement, "capability", f"feature {feature_id} {kind} requirement")
+    if kind == "unsafe" and "confirmation" in requirement and not isinstance(requirement["confirmation"], str):
+        fail(f"feature {feature_id}: unsafe requirement confirmation must be a string")
+
+
+def validate_operator(operator: Any, feature_id: str, group: str) -> str:
+    if not isinstance(operator, dict):
+        fail(f"feature {feature_id}: {group} entries must be objects")
+    operator_id = require_string(operator, "id", f"feature {feature_id} {group} operator")
+    require_string(operator, "kind", f"feature {feature_id} operator {operator_id}")
+    require_list(operator, "inputs", f"feature {feature_id} operator {operator_id}")
+    require_list(operator, "outputs", f"feature {feature_id} operator {operator_id}")
+    require_string(operator, "function", f"feature {feature_id} operator {operator_id}")
+    return operator_id
+
+
+def load_manifest(path: Path) -> dict[str, Any]:
+    try:
+        manifest = json.loads(path.read_text())
+    except json.JSONDecodeError as exc:
+        fail(f"{path}: invalid JSON: {exc}")
+    if not isinstance(manifest, dict):
+        fail(f"{path}: manifest must be a JSON object")
+
+    feature_id = require_string(manifest, "id", str(path))
+    if path.parent.name != feature_id:
+        fail(f"{path}: feature id `{feature_id}` must match directory name `{path.parent.name}`")
+    require_string(manifest, "version", f"feature {feature_id}")
+    require_string(manifest, "description", f"feature {feature_id}")
+
+    capabilities = require_list(manifest, "capabilities", f"feature {feature_id}")
+    for capability in capabilities:
+        validate_capability(capability, feature_id)
+
+    for requirement in manifest.get("requirements", []):
+        validate_requirement(requirement, feature_id)
+
+    for group in OPERATOR_GROUPS:
+        entries = require_list(manifest, group, f"feature {feature_id}")
+        for operator in entries:
+            validate_operator(operator, feature_id, group)
+
+    exports = manifest.get("exports", {})
+    if not isinstance(exports, dict):
+        fail(f"feature {feature_id}: exports must be an object")
+
+    manifest["manifest_path"] = str(path.relative_to(ROOT))
+    return manifest
+
+
+def compile_registry() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    if not FEATURES_DIR.is_dir():
+        fail(f"missing features directory: {FEATURES_DIR}")
+
+    manifests = []
+    operators: dict[str, Any] = {}
+    capabilities: dict[str, Any] = {}
+
+    for path in sorted(FEATURES_DIR.glob("*/feature.json")):
+        manifest = load_manifest(path)
+        feature_id = manifest["id"]
+        manifests.append(manifest)
+
+        for capability in manifest["capabilities"]:
+            capability_id = capability["id"]
+            if capability_id in capabilities:
+                fail(
+                    f"capability `{capability_id}` is declared by both "
+                    f"{capabilities[capability_id]['feature']} and {feature_id}"
+                )
+            capabilities[capability_id] = {
+                "feature": feature_id,
+                "manifest_path": manifest["manifest_path"],
+                **capability,
+            }
+
+        for group in OPERATOR_GROUPS:
+            for operator in manifest[group]:
+                operator_id = operator["id"]
+                if operator_id in operators:
+                    fail(f"operator `{operator_id}` is declared more than once")
+                operators[operator_id] = {
+                    "feature": feature_id,
+                    "group": group,
+                    "manifest_path": manifest["manifest_path"],
+                    **operator,
+                }
+
+    registry = {
+        "schema_version": 1,
+        "features": manifests,
+        "feature_count": len(manifests),
+        "operator_count": len(operators),
+        "capability_count": len(capabilities),
+    }
+    return registry, operators, capabilities
+
+
+def write_json(path: Path, data: dict[str, Any]) -> None:
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+
+
+def main() -> int:
+    try:
+        registry, operators, capabilities = compile_registry()
+        BUILD_DIR.mkdir(parents=True, exist_ok=True)
+        write_json(REGISTRY_PATH, registry)
+        write_json(OPERATORS_PATH, operators)
+        write_json(CAPABILITIES_PATH, capabilities)
+    except ManifestError as exc:
+        print(f"bigmake registry compile failed: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"compiled {registry['feature_count']} features")
+    print(f"compiled {registry['operator_count']} operators")
+    print(f"compiled {registry['capability_count']} capabilities")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

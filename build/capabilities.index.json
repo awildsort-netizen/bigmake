@@ -1,0 +1,119 @@
+{
+  "command:?": {
+    "aliases": [
+      "?"
+    ],
+    "description": "The question mark target is available as an interactive discovery surface.",
+    "feature": "question_mark",
+    "id": "command:?",
+    "manifest_path": "features/question_mark/feature.json"
+  },
+  "command:brew": {
+    "aliases": [
+      "brew"
+    ],
+    "description": "The Homebrew command is available on PATH.",
+    "feature": "brew_provider",
+    "id": "command:brew",
+    "manifest_path": "features/brew_provider/feature.json"
+  },
+  "command:gh": {
+    "aliases": [
+      "gh"
+    ],
+    "description": "The GitHub CLI command is available on PATH.",
+    "feature": "gh_provider",
+    "id": "command:gh",
+    "manifest_path": "features/gh_provider/feature.json"
+  },
+  "command:ls/color": {
+    "aliases": [
+      "ls-color"
+    ],
+    "description": "ls color output is available.",
+    "feature": "ls_customization",
+    "id": "command:ls/color",
+    "manifest_path": "features/ls_customization/feature.json"
+  },
+  "command:ls/customized": {
+    "aliases": [
+      "ls"
+    ],
+    "description": "The ls command is configured with certified user preferences.",
+    "feature": "ls_customization",
+    "id": "command:ls/customized",
+    "manifest_path": "features/ls_customization/feature.json"
+  },
+  "command:ls/directories_first": {
+    "aliases": [
+      "ls-directories-first"
+    ],
+    "description": "ls can list directories before files.",
+    "feature": "ls_customization",
+    "id": "command:ls/directories_first",
+    "manifest_path": "features/ls_customization/feature.json"
+  },
+  "command:npm": {
+    "aliases": [
+      "npm"
+    ],
+    "description": "The npm command is available on PATH.",
+    "feature": "npm_provider",
+    "id": "command:npm",
+    "manifest_path": "features/npm_provider/feature.json"
+  },
+  "provider:brew": {
+    "aliases": [
+      "homebrew"
+    ],
+    "description": "Homebrew can discover, install, and verify formulae and casks.",
+    "feature": "brew_provider",
+    "id": "provider:brew",
+    "manifest_path": "features/brew_provider/feature.json"
+  },
+  "provider:gh": {
+    "aliases": [
+      "github_cli"
+    ],
+    "description": "GitHub CLI can discover and install extensions or locate GitHub-hosted providers.",
+    "feature": "gh_provider",
+    "id": "provider:gh",
+    "manifest_path": "features/gh_provider/feature.json"
+  },
+  "provider:npm": {
+    "aliases": [
+      "node_package_manager"
+    ],
+    "description": "npm can discover and install global command packages.",
+    "feature": "npm_provider",
+    "id": "provider:npm",
+    "manifest_path": "features/npm_provider/feature.json"
+  },
+  "query:capability": {
+    "aliases": [
+      "?"
+    ],
+    "description": "A capability lookup can describe certified and discoverable capabilities.",
+    "feature": "question_mark",
+    "id": "query:capability",
+    "manifest_path": "features/question_mark/feature.json"
+  },
+  "query:command": {
+    "aliases": [
+      "command?"
+    ],
+    "description": "A command lookup can describe paths, aliases, functions, providers, and install candidates.",
+    "feature": "question_mark",
+    "id": "query:command",
+    "manifest_path": "features/question_mark/feature.json"
+  },
+  "shell:forge_prompt_behavior": {
+    "aliases": [
+      "forge_prompt"
+    ],
+    "description": "Forge prompt behavior is configured and verified in the shell plugin.",
+    "feature": "forge_prompt",
+    "id": "shell:forge_prompt_behavior",
+    "manifest_path": "features/forge_prompt/feature.json"
+  }
+}

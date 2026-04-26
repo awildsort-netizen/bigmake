@@ -1,8 +1,57 @@
 # bigmake
 
-`bigmake` is a shell-first installer with a Zsh plugin front end. The plugin can catch missing commands like `brew`, `gls`, `copilot`, and `codex`, offer to install them, and let you append `?` to any command name to inspect it.
+`bigmake` is provider-discovery make.
 
-## Recommended setup: Zsh plugin
+```text
+make builds files
+bigmake certifies capabilities
+```
+
+A target is the name of a thing that should exist. A provider is an operator that can make it exist. A test is proof that it now exists. A stamp is durable certification that the capability exists.
+
+```text
+target -> desired capability
+capability -> candidate providers
+provider -> action plan
+action plan + tests -> proof
+proof -> stamp
+certified stamps -> compiled plugin exports
+```
+
+The plugin is not the source of truth. Certified capabilities are the source of truth. The plugin is only a compiled export surface for capabilities that have already passed their tests.
+
+## What bigmake does
+
+Bigmake turns an intent like `make ls`, `make brew`, or `make ?` into a capability-resolution problem:
+
+1. Parse the target into a desired capability.
+2. Discover candidate providers in parallel.
+3. Score candidates using query, context, locality, safety, and feedback.
+4. Choose and run an action plan.
+5. Verify the result with tests.
+6. Emit proof artifacts and stamps.
+7. Compile certified shell exports into one plugin surface.
+
+Examples:
+
+| Target | Desired capability |
+| --- | --- |
+| `make brew` | `command:brew` and `provider:brew` |
+| `make ls` | `command:ls/customized` |
+| `make ?` | `query:capability` and `command:?` |
+| `make forge_prompt` | `shell:forge_prompt_behavior` |
+
+## Current user-facing behavior
+
+The shell runtime currently provides a compatibility surface while the capability graph is being built out:
+
+- missing-command handling for supported tools such as `brew`, `gls`, `copilot`, and `codex`
+- `command?` lookups such as `git?` or `rg?`
+- `ls` customization through `~/.config/bigmake/ls.zsh`
+- terminal multiline editing where `Ctrl-J` inserts a newline and `Enter` submits
+- Forge-style prompt behavior for colon-started shell buffers
+
+## Install
 
 ```bash
 cd /Users/wildoperator/bigmake
@@ -17,80 +66,114 @@ Reload your shell after installation:
 exec zsh
 ```
 
-The plugin enables Zsh's `nonomatch` option so `command?` stays literal long enough for the lookup handler to inspect it.
+## Usage
 
-What the plugin does:
+After installation, use the short command names:
 
-1. Hooks `command_not_found_handler` for supported tools like `brew`, `gls`, `copilot`, and `codex`.
-2. Prompts to install the missing command with `bigmake`.
-3. Retries the original command after installation when the binary becomes available.
-4. Adds `command?` lookups such as `git?` or `rg?`, showing the resolved path, any alias definition, any function source, and the strongest Homebrew and npm matches.
-5. Adds terminal multiline editing: `Ctrl-J` inserts a newline, while plain `Enter` submits the command line.
-6. When the buffer starts with `:`, continuation lines use a Forge-style prompt (`forge> ` by default). Override it with `BIGMAKE_COLON_PS2` before sourcing the plugin.
+```bash
+bigmake brew
+bigmake ls
+bigmake git?
+```
 
-`ls` itself still uses the saved config in `~/.config/bigmake/ls.zsh` and transparently delegates future `ls` calls to either system `ls` or `gls`. To open the guided `ls` setup, run `bigmake ls` (or `make ls` if you use the wrapper alias).
+If you want bigmake to feel like make for missing capabilities, add the wrapper alias:
 
-## Multiline input
+```bash
+alias make=bigmake
+```
 
-The plugin binds:
+Then use:
 
-| Key | Behavior |
-| --- | --- |
-| `Enter` | Submit the current command line. |
-| `Ctrl-J` | Insert a newline without submitting. |
+```bash
+make brew
+make ls
+make ?
+```
 
-For colon-started buffers, such as `:`, continuation lines use a Forge-style prompt:
+The wrapper delegates to the real system `make` when the current directory has `GNUmakefile`, `makefile`, or `Makefile`.
+
+## Capability graph
+
+Capabilities are named certified states. Requirements can be `hard`, `soft`, `alternative`, `generated`, or `unsafe`.
 
 ```text
-forge>
+forge_prompt:
+  hard requires command:forge
+  generated emits shell:forge_prompt_behavior
+
+ls_customization:
+  alternative requires command:gls OR provider:brew
+  generated emits command:ls/customized
 ```
 
-Customize it before sourcing the plugin:
+## Feature registry
 
-```zsh
-BIGMAKE_COLON_PS2="more> "
+Features are local. Each feature directory declares the capabilities and operators it owns.
+
+```text
+features/
+  question_mark/
+  ls_customization/
+  forge_prompt/
+  brew_provider/
+  npm_provider/
+  gh_provider/
 ```
 
-## Built-in targets
-
-The underlying runtime supports these targets directly:
-
-| Target | Behavior |
-| --- | --- |
-| `brew` | Installs Homebrew if `brew` is missing. |
-| `gls` | Installs `coreutils` with Homebrew, then suggests `alias ls='gls --color=auto'`. |
-| `ls` | Walks through a guided `ls` setup, optionally installs `gls`, and prints the alias matching your preferences. |
-| `copilot` | Installs the Copilot CLI with Homebrew (`copilot-cli`). |
-| `codex` | Installs the Codex CLI with Homebrew (`codex`). |
-
-## Direct runtime usage
+Current manifests compile into registry indexes:
 
 ```bash
-$HOME/.local/bin/bigmake brew
-$HOME/.local/bin/bigmake gls
-$HOME/.local/bin/bigmake ls
-$HOME/.local/bin/bigmake git?
-$HOME/.local/bin/bigmake copilot
-$HOME/.local/bin/bigmake codex
+make registry
 ```
 
-## Optional make wrapper
+Generated files:
 
-If you still want `make brew`-style commands outside Make-based projects:
+```text
+build/registry.json
+build/operators.index.json
+build/capabilities.index.json
+```
+
+Validate everything with:
 
 ```bash
-alias make="$HOME/.local/bin/bigmake"
+make check
 ```
 
-The wrapper only handles built-in installer targets and `command?` lookups when there is no `GNUmakefile`, `makefile`, or `Makefile` in the current directory. Otherwise it delegates to the real system `make`.
+## Initial features
 
-## Extending it
+- `brew_provider` certifies Homebrew as an installed command and package provider.
+- `npm_provider` certifies npm as a package provider for global command packages.
+- `gh_provider` certifies GitHub CLI as a provider for extensions and GitHub-hosted tools.
+- `question_mark` provides command and capability lookup behavior for `?` and `command?`.
+- `ls_customization` certifies customized `ls` behavior such as color and directory-first listing.
+- `forge_prompt` certifies Forge-oriented prompt and multiline shell behavior, after `forge` exists.
 
-Add more installer targets in `lib/bigmake.sh` by:
+## Proofs, plugins, and feedback
 
-1. Extending `bigmake::is_known_target`.
-2. Adding a matching `bigmake::install::<target>` function.
+A target is not certified until its tests pass. Successful certification should emit `.ok` and `.fit.json` proof artifacts under `state/stamps`.
 
-To expose a new plain missing-command install through Zsh, also extend `bigmake_plugin_has_target` in `bigmake.plugin.zsh`.
+Certified feature exports compile into one shell integration surface, but the plugin remains downstream of proof stamps rather than the source of truth.
 
-The runtime and plugin are intentionally small so they stay easy to inspect.
+Candidate selection should use scoring and feedback instead of endless target branches. Short or ambiguous targets should use history and sequence context, and unsafe or unclear actions should ask before mutating the system.
+
+## Development commands
+
+```bash
+make registry   # compile feature manifests into indexes
+make check      # validate skills, manifests, registry, and required files
+make install    # install bigmake and skills
+make list       # show install paths
+```
+
+## Design rules
+
+1. Keep features local.
+2. Compile certified feature outputs into one plugin.
+3. Do not make one giant global script.
+4. Prefer scoring and feedback over hand-tuned target branches.
+5. Treat tests as capability constraints, not post-checks.
+6. Treat stamps as proof artifacts.
+7. Do not let discovery mutate the system.
+8. Ask before unsafe or ambiguous actions.
+9. Support sequence/history-based classification for ambiguous target resolution.

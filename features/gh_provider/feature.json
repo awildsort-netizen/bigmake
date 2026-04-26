@@ -1,0 +1,80 @@
+{
+  "id": "gh_provider",
+  "version": "0.1.0",
+  "description": "Discovers GitHub CLI, extensions, and GitHub-hosted command providers.",
+  "capabilities": [
+    {
+      "id": "command:gh",
+      "aliases": ["gh"],
+      "description": "The GitHub CLI command is available on PATH."
+    },
+    {
+      "id": "provider:gh",
+      "aliases": ["github_cli"],
+      "description": "GitHub CLI can discover and install extensions or locate GitHub-hosted providers."
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "soft",
+      "capability": "command:gh"
+    },
+    {
+      "kind": "generated",
+      "capability": "provider:gh"
+    },
+    {
+      "kind": "unsafe",
+      "capability": "mutation:gh_extension_install",
+      "confirmation": "Install a GitHub CLI extension before certifying this capability?"
+    }
+  ],
+  "providers": [
+    {
+      "id": "gh_provider.detect_existing",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_gh_detect_existing",
+      "parallel_safe": true
+    },
+    {
+      "id": "gh_provider.discover_extensions",
+      "kind": "provider",
+      "inputs": ["query", "capability:provider:gh"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_gh_discover_extensions",
+      "parallel_safe": true,
+      "cache": {
+        "ttl_seconds": 86400
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "gh_provider.install_extension",
+      "kind": "action",
+      "inputs": ["candidate", "capability:provider:gh"],
+      "outputs": ["action_result"],
+      "function": "bigmake_feature_gh_install_extension",
+      "side_effects": ["installs_package"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "gh_provider.verify_command",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_gh_verify_command"
+    },
+    {
+      "id": "gh_provider.verify_extension",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_gh_verify_extension"
+    }
+  ],
+  "exports": {}
+}

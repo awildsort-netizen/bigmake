@@ -402,6 +402,20 @@ bigmake_plugin_describe_command_source() {
   local command_path="$2"
   local backend_path=""
   local backend_source=""
+  local -a alias_words=()
+  local alias_command=""
+  local alias_path=""
+
+  if (( $+aliases[$command_name] )); then
+    alias_words=( ${(z)aliases[$command_name]} )
+    alias_command="${alias_words[1]-}"
+    if [[ -n "$alias_command" ]] && alias_path="$(whence -p "$alias_command" 2>/dev/null)"; then
+      printf 'shell alias -> %s (%s)' "$alias_command" "$(bigmake_plugin_describe_path_source "$alias_path")"
+    else
+      printf 'shell alias'
+    fi
+    return 0
+  fi
 
   if [[ "$command_name" == "ls" ]] && (( $+functions[ls] )); then
     bigmake_plugin_load_ls_config
@@ -423,11 +437,6 @@ bigmake_plugin_describe_command_source() {
       fi
       return 0
     fi
-  fi
-
-  if (( $+aliases[$command_name] )); then
-    printf 'shell alias'
-    return 0
   fi
 
   if (( $+functions[$command_name] )); then
@@ -627,9 +636,7 @@ bigmake_plugin_dispatch_ls() {
   command ls "${BIGMAKE_LS_FLAGS[@]}" "$@"
 }
 
-unalias ls 2>/dev/null || true
-
-ls() {
+function ls {
   bigmake_plugin_dispatch_ls "$@"
 }
 

@@ -7,11 +7,13 @@ BIGMAKE_SHARE_DIR ?= $(HOME)/.local/share/bigmake
 ZSHRC ?= $(HOME)/.zshrc
 PLUGIN_SOURCE_LINE := source "$(BIGMAKE_SHARE_DIR)/bigmake.plugin.zsh"
 
-SKILLS := field naming scoring
+SKILLS := field naming scoring make
 SKILLS_ROOT ?= skills
 FORGE_SKILLS_DIR ?= $(HOME)/.forge/skills
 
-.PHONY: install install-bigmake install-skills uninstall uninstall-bigmake uninstall-skills list check check-skills
+FEATURES_ROOT ?= features
+
+.PHONY: install install-bigmake install-skills uninstall uninstall-bigmake uninstall-skills list check check-skills check-features registry
 
 install: install-bigmake install-skills
 
@@ -54,13 +56,20 @@ uninstall-skills:
 list:
 	@printf 'bigmake -> %s/bigmake\n' "$(BIGMAKE_PREFIX)"
 	@printf 'bigmake.plugin.zsh -> %s/bigmake.plugin.zsh\n' "$(BIGMAKE_SHARE_DIR)"
+	@printf 'feature registry -> %s/registry.json\n' "$(PROJECT_ROOT)/build"
 	@for skill in $(SKILLS); do \
 		printf '%s -> %s\n' "$(SKILLS_ROOT)/$$skill" "$(FORGE_SKILLS_DIR)/$$skill"; \
 	done
 
-check: check-skills
+check: check-skills check-features
 	@test -f "bin/bigmake" || { printf 'Missing required file: bin/bigmake\n' >&2; exit 1; }
+	@test -f "bin/compile-registry" || { printf 'Missing required file: bin/compile-registry\n' >&2; exit 1; }
 	@test -f "bigmake.plugin.zsh" || { printf 'Missing required file: bigmake.plugin.zsh\n' >&2; exit 1; }
+
+check-features: registry
+
+registry:
+	@"$(PROJECT_ROOT)/bin/compile-registry"
 
 check-skills:
 	@for skill in $(SKILLS); do \

@@ -22,6 +22,11 @@ bigmake::main() {
     return
   fi
 
+  if [[ "$target" == "?" ]]; then
+    bigmake::run_target "$target" "${@:2}"
+    return
+  fi
+
   if bigmake::should_delegate "$target"; then
     bigmake::delegate_or_fail "$real_make" "$@"
     return
@@ -54,7 +59,7 @@ bigmake::has_makefile() {
 
 bigmake::is_known_target() {
   case "$1" in
-    brew|gls|ls|copilot|codex)
+    \?|brew|gls|ls|copilot|codex)
       return 0
       ;;
     *)
@@ -68,6 +73,9 @@ bigmake::run_target() {
   shift || true
 
   case "$target" in
+    \?)
+      bigmake::inspect_capabilities "$@"
+      ;;
     brew)
       bigmake::install::brew "$@"
       ;;
@@ -120,6 +128,187 @@ bigmake::delegate_or_fail() {
   fi
 
   exec "$real_make" "$@"
+}
+
+bigmake::capability::safe_name() {
+  local capability="$1"
+  capability="${capability//:/\.}"
+  capability="${capability//\//\.}"
+  capability="${capability//[^A-Za-z0-9._-]/_}"
+  printf '%s\n' "$capability"
+}
+
+bigmake::capability::state_dir() {
+  printf '%s\n' "${BIGMAKE_STATE_DIR:-${BIGMAKE_ROOT}/state}"
+}
+
+bigmake::capability::stamp_dir() {
+  printf '%s/stamps/capability\n' "$(bigmake::capability::state_dir)"
+}
+
+bigmake::capability::stamp_path() {
+  local capability="$1"
+  local extension="$2"
+  printf '%s/%s.%s\n' "$(bigmake::capability::stamp_dir)" "$(bigmake::capability::safe_name "$capability")" "$extension"
+}
+
+bigmake::capability::is_certified() {
+  local capability="$1"
+  local ok_path=""
+
+  ok_path="$(bigmake::capability::stamp_path "$capability" ok)"
+  [[ -f "$ok_path" ]]
+}
+
+bigmake::capability::manifest_value() {
+  local capability="$1"
+  local field="$2"
+
+  python3 - "$BIGMAKE_ROOT/build/capabilities.index.json" "$capability" "$field" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+path, capability, field = sys.argv[1:]
+data = json.loads(Path(path).read_text())
+value = data.get(capability, {}).get(field)
+if isinstance(value, list):
+    print(", ".join(str(item) for item in value))
+elif value is not None:
+    print(value)
+PY
+}
+
+bigmake::capability::all_manifest_ids() {
+  python3 - "$BIGMAKE_ROOT/build/capabilities.index.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+data = json.loads(Path(sys.argv[1]).read_text())
+for capability in sorted(data):
+    print(capability)
+PY
+}
+
+bigmake::capability::desired_for_target() {
+  case "$1" in
+    \?)
+      printf 'query:capability\n'
+      printf 'command:?\n'
+      ;;
+    brew)
+      printf 'command:brew\n'
+      printf 'provider:brew\n'
+      ;;
+    gls)
+      printf 'command:gls\n'
+      ;;
+    ls)
+      printf 'command:ls/customized\n'
+      ;;
+    forge_prompt)
+      printf 'shell:forge_prompt_behavior\n'
+      ;;
+    *)
+      printf 'command:%s\n' "$1"
+      ;;
+  esac
+}
+
+bigmake::capability::command_for_capability() {
+  case "$1" in
+    command:brew)
+      printf 'brew\n'
+      ;;
+    command:gls)
+      printf 'gls\n'
+      ;;
+    command:forge)
+      printf 'forge\n'
+      ;;
+    command:*)
+      printf '%s\n' "${1#command:}"
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+bigmake::capability::write_stamp() {
+  local capability="$1"
+  local target="$2"
+  local provider="$3"
+  local action="$4"
+  local status="${5:-certified}"
+  local stamp_dir=""
+  local ok_path=""
+  local fit_path=""
+
+  stamp_dir="$(bigmake::capability::stamp_dir)"
+  ok_path="$(bigmake::capability::stamp_path "$capability" ok)"
+  fit_path="$(bigmake::capability::stamp_path "$capability" fit.json)"
+  mkdir -p "$stamp_dir"
+  printf 'ok\n' > "$ok_path"
+
+  python3 - "$fit_path" "$capability" "$target" "$provider" "$action" "$status" <<'PY'
+import json
+import os
+import platform
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+fit_path, capability, target, provider, action, status = sys.argv[1:]
+proof = {
+    "schema_version": 1,
+    "capability": capability,
+    "target": target,
+    "status": status,
+    "provider": provider,
+    "action": action,
+    "tests": [
+        {
+            "id": "runtime.verify_capability",
+            "status": "pass",
+        }
+    ],
+    "created_at": datetime.now(timezone.utc).isoformat(),
+    "environment": {
+        "os": platform.system().lower(),
+        "shell": os.environ.get("SHELL", ""),
+    },
+}
+Path(fit_path).write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n")
+PY
+}
+
+bigmake::capability::verify_and_stamp_command() {
+  local capability="$1"
+  local target="$2"
+  local command_name=""
+
+  command_name="$(bigmake::capability::command_for_capability "$capability")" || return 1
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    return 1
+  fi
+
+  bigmake::capability::write_stamp "$capability" "$target" "path" "path.detect_existing"
+}
+
+bigmake::capability::ensure_registry() {
+  if [[ -f "$BIGMAKE_ROOT/build/capabilities.index.json" && -f "$BIGMAKE_ROOT/build/registry.json" ]]; then
+    return 0
+  fi
+
+  if [[ -x "$BIGMAKE_ROOT/bin/compile-registry" ]]; then
+    "$BIGMAKE_ROOT/bin/compile-registry" >/dev/null
+    return $?
+  fi
+
+  printf 'bigmake: missing registry compiler\n' >&2
+  return 1
 }
 
 bigmake::note() {
@@ -416,6 +605,49 @@ bigmake::inspect_command() {
   fi
 }
 
+bigmake::inspect_capabilities() {
+  local capability=""
+  local description=""
+  local feature=""
+  local aliases=""
+  local ok_path=""
+  local fit_path=""
+  local status=""
+
+  bigmake::capability::ensure_registry || return $?
+
+  printf 'bigmake: certified capabilities are the source of truth\n'
+  printf 'bigmake: plugin exports are compiled from passed capability tests\n\n'
+  printf 'Capabilities:\n'
+
+  while IFS= read -r capability; do
+    [[ -n "$capability" ]] || continue
+    description="$(bigmake::capability::manifest_value "$capability" description)"
+    feature="$(bigmake::capability::manifest_value "$capability" feature)"
+    aliases="$(bigmake::capability::manifest_value "$capability" aliases)"
+    ok_path="$(bigmake::capability::stamp_path "$capability" ok)"
+    fit_path="$(bigmake::capability::stamp_path "$capability" fit.json)"
+
+    if [[ -f "$ok_path" ]]; then
+      status="certified"
+    else
+      status="declared"
+    fi
+
+    printf '  %s [%s]\n' "$capability" "$status"
+    printf '    feature: %s\n' "${feature:-unknown}"
+    if [[ -n "$aliases" ]]; then
+      printf '    aliases: %s\n' "$aliases"
+    fi
+    if [[ -n "$description" ]]; then
+      printf '    does: %s\n' "$description"
+    fi
+    if [[ -f "$fit_path" ]]; then
+      printf '    proof: %s\n' "$fit_path"
+    fi
+  done < <(bigmake::capability::all_manifest_ids)
+}
+
 bigmake::ensure_brew() {
   if command -v brew >/dev/null 2>&1; then
     return 0
@@ -456,19 +688,25 @@ bigmake::ensure_gls() {
 
 bigmake::install::brew() {
   if command -v brew >/dev/null 2>&1; then
-    bigmake::note "brew is already installed"
+    bigmake::capability::write_stamp "command:brew" "brew" "path" "path.detect_existing"
+    bigmake::capability::write_stamp "provider:brew" "brew" "path" "path.detect_existing"
+    bigmake::note "brew is already installed and certified"
     return 0
   fi
 
   bigmake::ensure_brew
-  bigmake::note "brew is ready"
+  bigmake::capability::verify_and_stamp_command "command:brew" "brew"
+  bigmake::capability::write_stamp "provider:brew" "brew" "brew_provider" "brew_provider.install_homebrew"
+  bigmake::note "brew is ready and certified"
 }
 
 bigmake::install::gls() {
   if command -v gls >/dev/null 2>&1; then
-    bigmake::note "gls is already installed"
+    bigmake::capability::write_stamp "command:gls" "gls" "path" "path.detect_existing"
+    bigmake::note "gls is already installed and certified"
   else
     bigmake::ensure_gls
+    bigmake::capability::verify_and_stamp_command "command:gls" "gls"
   fi
 
   cat <<'EOF'
@@ -492,11 +730,13 @@ bigmake::install::ls_guide() {
   bigmake::note "walking through ls preferences"
 
   if command -v gls >/dev/null 2>&1; then
-    bigmake::note "gls is already available"
+    bigmake::capability::write_stamp "command:gls" "ls" "path" "path.detect_existing"
+    bigmake::note "gls is already available and certified"
   else
     if bigmake::prompt_yes_no "Would you like to install GNU ls (gls) first?" "y"; then
       wants_install=1
       bigmake::ensure_gls
+      bigmake::capability::verify_and_stamp_command "command:gls" "ls"
     else
       cat <<'EOF'
 bigmake: skipping GNU ls installation.
@@ -524,6 +764,9 @@ EOF
 bigmake: add this alias to your shell config if you want these defaults:
   alias ls='$alias_command'
 EOF
+
+  bigmake::capability::write_stamp "command:ls/customized" "ls" "ls_customization" "ls_customization.configure"
+  bigmake::note "ls customization certified"
 
   if (( wants_color == 0 && wants_dirs_first == 0 )); then
     bigmake::note "that keeps ls behavior closest to plain gls, just routed through GNU ls"

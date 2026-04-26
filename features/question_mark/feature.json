@@ -1,0 +1,100 @@
+{
+  "id": "question_mark",
+  "version": "0.1.0",
+  "description": "Explains commands, capabilities, providers, and candidate install actions.",
+  "capabilities": [
+    {
+      "id": "query:command",
+      "aliases": ["command?"],
+      "description": "A command lookup can describe paths, aliases, functions, providers, and install candidates."
+    },
+    {
+      "id": "query:capability",
+      "aliases": ["?"],
+      "description": "A capability lookup can describe certified and discoverable capabilities."
+    },
+    {
+      "id": "command:?",
+      "aliases": ["?"],
+      "description": "The question mark target is available as an interactive discovery surface."
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "generated",
+      "capability": "query:command"
+    },
+    {
+      "kind": "generated",
+      "capability": "query:capability"
+    },
+    {
+      "kind": "generated",
+      "capability": "command:?"
+    }
+  ],
+  "providers": [
+    {
+      "id": "question_mark.parse_suffix",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_question_mark_parse_suffix",
+      "parallel_safe": true
+    },
+    {
+      "id": "question_mark.parse_standalone",
+      "kind": "provider",
+      "inputs": ["query"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_question_mark_parse_standalone",
+      "parallel_safe": true
+    },
+    {
+      "id": "question_mark.discover_recent_failure",
+      "kind": "provider",
+      "inputs": ["query", "history"],
+      "outputs": ["candidate"],
+      "function": "bigmake_feature_question_mark_discover_recent_failure",
+      "parallel_safe": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "question_mark.explain",
+      "kind": "action",
+      "inputs": ["candidate"],
+      "outputs": ["action_result"],
+      "function": "bigmake_feature_question_mark_explain",
+      "side_effects": ["read_only"]
+    },
+    {
+      "id": "question_mark.offer_install",
+      "kind": "action",
+      "inputs": ["candidate"],
+      "outputs": ["action_result"],
+      "function": "bigmake_feature_question_mark_offer_install",
+      "side_effects": ["interactive_prompt"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "question_mark.verify_suffix_lookup",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_question_mark_verify_suffix_lookup"
+    },
+    {
+      "id": "question_mark.verify_standalone_lookup",
+      "kind": "test",
+      "inputs": ["action_result"],
+      "outputs": ["proof"],
+      "function": "bigmake_feature_question_mark_verify_standalone_lookup"
+    }
+  ],
+  "exports": {
+    "plugin": "plugin.zsh",
+    "completion": "completions.zsh"
+  }
+}

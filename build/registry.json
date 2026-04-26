@@ -1,0 +1,777 @@
+{
+  "capability_count": 13,
+  "feature_count": 6,
+  "features": [
+    {
+      "actions": [
+        {
+          "function": "bigmake_feature_brew_install_homebrew",
+          "id": "brew_provider.install_homebrew",
+          "inputs": [
+            "candidate"
+          ],
+          "kind": "action",
+          "outputs": [
+            "action_result"
+          ],
+          "side_effects": [
+            "installs_package_manager",
+            "writes_user_environment"
+          ]
+        },
+        {
+          "function": "bigmake_feature_brew_install_formula",
+          "id": "brew_provider.install_formula",
+          "inputs": [
+            "candidate",
+            "capability:provider:brew"
+          ],
+          "kind": "action",
+          "outputs": [
+            "action_result"
+          ],
+          "side_effects": [
+            "installs_package"
+          ]
+        }
+      ],
+      "capabilities": [
+        {
+          "aliases": [
+            "brew"
+          ],
+          "description": "The Homebrew command is available on PATH.",
+          "id": "command:brew"
+        },
+        {
+          "aliases": [
+            "homebrew"
+          ],
+          "description": "Homebrew can discover, install, and verify formulae and casks.",
+          "id": "provider:brew"
+        }
+      ],
+      "description": "Discovers, installs, verifies, and uses Homebrew as a package provider.",
+      "exports": {},
+      "id": "brew_provider",
+      "manifest_path": "features/brew_provider/feature.json",
+      "providers": [
+        {
+          "function": "bigmake_feature_brew_detect_existing",
+          "id": "brew_provider.detect_existing",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        },
+        {
+          "function": "bigmake_feature_brew_official_installer",
+          "id": "brew_provider.official_installer",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        },
+        {
+          "cache": {
+            "ttl_seconds": 86400
+          },
+          "function": "bigmake_feature_brew_search",
+          "id": "brew_provider.search",
+          "inputs": [
+            "query",
+            "capability:provider:brew"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        }
+      ],
+      "requirements": [
+        {
+          "capability": "command:brew",
+          "kind": "generated"
+        },
+        {
+          "capability": "provider:brew",
+          "kind": "generated"
+        },
+        {
+          "capability": "mutation:install_homebrew",
+          "confirmation": "Install Homebrew before certifying brew capability?",
+          "kind": "unsafe"
+        }
+      ],
+      "tests": [
+        {
+          "function": "bigmake_feature_brew_verify_command",
+          "id": "brew_provider.verify_command",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_brew_verify_version",
+          "id": "brew_provider.verify_version",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_brew_verify_prefix",
+          "id": "brew_provider.verify_prefix",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        }
+      ],
+      "version": "0.1.0"
+    },
+    {
+      "actions": [
+        {
+          "function": "bigmake_feature_forge_prompt_configure_zle",
+          "id": "forge_prompt.configure_zle",
+          "inputs": [
+            "candidate",
+            "capability:command:forge"
+          ],
+          "kind": "action",
+          "outputs": [
+            "action_result"
+          ],
+          "side_effects": [
+            "exports_plugin_fragment",
+            "changes_shell_keybindings"
+          ]
+        }
+      ],
+      "capabilities": [
+        {
+          "aliases": [
+            "forge_prompt"
+          ],
+          "description": "Forge prompt behavior is configured and verified in the shell plugin.",
+          "id": "shell:forge_prompt_behavior"
+        }
+      ],
+      "description": "Certifies Forge-oriented shell prompt and multiline editing behavior.",
+      "exports": {
+        "plugin": "plugin.zsh"
+      },
+      "id": "forge_prompt",
+      "manifest_path": "features/forge_prompt/feature.json",
+      "providers": [
+        {
+          "function": "bigmake_feature_forge_prompt_detect_forge",
+          "id": "forge_prompt.detect_forge",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        },
+        {
+          "function": "bigmake_feature_forge_prompt_detect_existing_hooks",
+          "id": "forge_prompt.detect_existing_hooks",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        }
+      ],
+      "requirements": [
+        {
+          "capability": "command:forge",
+          "kind": "hard"
+        },
+        {
+          "capability": "shell:forge_prompt_behavior",
+          "kind": "generated"
+        },
+        {
+          "capability": "mutation:shell_prompt_hooks",
+          "confirmation": "Install shell prompt hooks before certifying Forge prompt behavior?",
+          "kind": "unsafe"
+        }
+      ],
+      "tests": [
+        {
+          "function": "bigmake_feature_forge_prompt_verify_forge_command",
+          "id": "forge_prompt.verify_forge_command",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_forge_prompt_verify_colon_prompt",
+          "id": "forge_prompt.verify_colon_prompt",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_forge_prompt_verify_multiline",
+          "id": "forge_prompt.verify_multiline",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        }
+      ],
+      "version": "0.1.0"
+    },
+    {
+      "actions": [
+        {
+          "function": "bigmake_feature_gh_install_extension",
+          "id": "gh_provider.install_extension",
+          "inputs": [
+            "candidate",
+            "capability:provider:gh"
+          ],
+          "kind": "action",
+          "outputs": [
+            "action_result"
+          ],
+          "side_effects": [
+            "installs_package"
+          ]
+        }
+      ],
+      "capabilities": [
+        {
+          "aliases": [
+            "gh"
+          ],
+          "description": "The GitHub CLI command is available on PATH.",
+          "id": "command:gh"
+        },
+        {
+          "aliases": [
+            "github_cli"
+          ],
+          "description": "GitHub CLI can discover and install extensions or locate GitHub-hosted providers.",
+          "id": "provider:gh"
+        }
+      ],
+      "description": "Discovers GitHub CLI, extensions, and GitHub-hosted command providers.",
+      "exports": {},
+      "id": "gh_provider",
+      "manifest_path": "features/gh_provider/feature.json",
+      "providers": [
+        {
+          "function": "bigmake_feature_gh_detect_existing",
+          "id": "gh_provider.detect_existing",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        },
+        {
+          "cache": {
+            "ttl_seconds": 86400
+          },
+          "function": "bigmake_feature_gh_discover_extensions",
+          "id": "gh_provider.discover_extensions",
+          "inputs": [
+            "query",
+            "capability:provider:gh"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        }
+      ],
+      "requirements": [
+        {
+          "capability": "command:gh",
+          "kind": "soft"
+        },
+        {
+          "capability": "provider:gh",
+          "kind": "generated"
+        },
+        {
+          "capability": "mutation:gh_extension_install",
+          "confirmation": "Install a GitHub CLI extension before certifying this capability?",
+          "kind": "unsafe"
+        }
+      ],
+      "tests": [
+        {
+          "function": "bigmake_feature_gh_verify_command",
+          "id": "gh_provider.verify_command",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_gh_verify_extension",
+          "id": "gh_provider.verify_extension",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        }
+      ],
+      "version": "0.1.0"
+    },
+    {
+      "actions": [
+        {
+          "function": "bigmake_feature_ls_configure",
+          "id": "ls_customization.configure",
+          "inputs": [
+            "candidate"
+          ],
+          "kind": "action",
+          "outputs": [
+            "action_result"
+          ],
+          "side_effects": [
+            "writes_user_config",
+            "exports_plugin_fragment"
+          ]
+        }
+      ],
+      "capabilities": [
+        {
+          "aliases": [
+            "ls"
+          ],
+          "description": "The ls command is configured with certified user preferences.",
+          "id": "command:ls/customized"
+        },
+        {
+          "aliases": [
+            "ls-color"
+          ],
+          "description": "ls color output is available.",
+          "id": "command:ls/color"
+        },
+        {
+          "aliases": [
+            "ls-directories-first"
+          ],
+          "description": "ls can list directories before files.",
+          "id": "command:ls/directories_first"
+        }
+      ],
+      "description": "Certifies customized ls behavior, including color and directory-first listing.",
+      "exports": {
+        "plugin": "plugin.zsh"
+      },
+      "id": "ls_customization",
+      "manifest_path": "features/ls_customization/feature.json",
+      "providers": [
+        {
+          "function": "bigmake_feature_ls_detect_system",
+          "id": "ls_customization.detect_system",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        },
+        {
+          "function": "bigmake_feature_ls_detect_gls",
+          "id": "ls_customization.detect_gls",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        },
+        {
+          "function": "bigmake_feature_ls_propose_coreutils",
+          "id": "ls_customization.propose_coreutils",
+          "inputs": [
+            "query",
+            "capability:provider:brew?"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        }
+      ],
+      "requirements": [
+        {
+          "any_of": [
+            "command:gls",
+            "provider:brew"
+          ],
+          "kind": "alternative"
+        },
+        {
+          "capability": "command:ls/customized",
+          "kind": "generated"
+        },
+        {
+          "capability": "mutation:write_ls_config",
+          "confirmation": "Write ls shell configuration before certifying customized ls?",
+          "kind": "unsafe"
+        }
+      ],
+      "tests": [
+        {
+          "function": "bigmake_feature_ls_verify_command",
+          "id": "ls_customization.verify_command",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_ls_verify_color",
+          "id": "ls_customization.verify_color",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_ls_verify_directories_first",
+          "id": "ls_customization.verify_directories_first",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_ls_verify_wrapper",
+          "id": "ls_customization.verify_wrapper",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        }
+      ],
+      "version": "0.1.0"
+    },
+    {
+      "actions": [
+        {
+          "function": "bigmake_feature_npm_install_global",
+          "id": "npm_provider.install_global",
+          "inputs": [
+            "candidate",
+            "capability:provider:npm"
+          ],
+          "kind": "action",
+          "outputs": [
+            "action_result"
+          ],
+          "side_effects": [
+            "installs_package"
+          ]
+        }
+      ],
+      "capabilities": [
+        {
+          "aliases": [
+            "npm"
+          ],
+          "description": "The npm command is available on PATH.",
+          "id": "command:npm"
+        },
+        {
+          "aliases": [
+            "node_package_manager"
+          ],
+          "description": "npm can discover and install global command packages.",
+          "id": "provider:npm"
+        }
+      ],
+      "description": "Discovers and installs global npm packages as command providers.",
+      "exports": {},
+      "id": "npm_provider",
+      "manifest_path": "features/npm_provider/feature.json",
+      "providers": [
+        {
+          "function": "bigmake_feature_npm_detect_existing",
+          "id": "npm_provider.detect_existing",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        },
+        {
+          "cache": {
+            "ttl_seconds": 86400
+          },
+          "function": "bigmake_feature_npm_search",
+          "id": "npm_provider.search",
+          "inputs": [
+            "query",
+            "capability:provider:npm"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        }
+      ],
+      "requirements": [
+        {
+          "capability": "command:npm",
+          "kind": "soft"
+        },
+        {
+          "capability": "provider:npm",
+          "kind": "generated"
+        },
+        {
+          "capability": "mutation:npm_global_install",
+          "confirmation": "Install a global npm package before certifying this capability?",
+          "kind": "unsafe"
+        }
+      ],
+      "tests": [
+        {
+          "function": "bigmake_feature_npm_verify_command",
+          "id": "npm_provider.verify_command",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_npm_verify_global_binary",
+          "id": "npm_provider.verify_global_binary",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        }
+      ],
+      "version": "0.1.0"
+    },
+    {
+      "actions": [
+        {
+          "function": "bigmake_feature_question_mark_explain",
+          "id": "question_mark.explain",
+          "inputs": [
+            "candidate"
+          ],
+          "kind": "action",
+          "outputs": [
+            "action_result"
+          ],
+          "side_effects": [
+            "read_only"
+          ]
+        },
+        {
+          "function": "bigmake_feature_question_mark_offer_install",
+          "id": "question_mark.offer_install",
+          "inputs": [
+            "candidate"
+          ],
+          "kind": "action",
+          "outputs": [
+            "action_result"
+          ],
+          "side_effects": [
+            "interactive_prompt"
+          ]
+        }
+      ],
+      "capabilities": [
+        {
+          "aliases": [
+            "command?"
+          ],
+          "description": "A command lookup can describe paths, aliases, functions, providers, and install candidates.",
+          "id": "query:command"
+        },
+        {
+          "aliases": [
+            "?"
+          ],
+          "description": "A capability lookup can describe certified and discoverable capabilities.",
+          "id": "query:capability"
+        },
+        {
+          "aliases": [
+            "?"
+          ],
+          "description": "The question mark target is available as an interactive discovery surface.",
+          "id": "command:?"
+        }
+      ],
+      "description": "Explains commands, capabilities, providers, and candidate install actions.",
+      "exports": {
+        "completion": "completions.zsh",
+        "plugin": "plugin.zsh"
+      },
+      "id": "question_mark",
+      "manifest_path": "features/question_mark/feature.json",
+      "providers": [
+        {
+          "function": "bigmake_feature_question_mark_parse_suffix",
+          "id": "question_mark.parse_suffix",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        },
+        {
+          "function": "bigmake_feature_question_mark_parse_standalone",
+          "id": "question_mark.parse_standalone",
+          "inputs": [
+            "query"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        },
+        {
+          "function": "bigmake_feature_question_mark_discover_recent_failure",
+          "id": "question_mark.discover_recent_failure",
+          "inputs": [
+            "query",
+            "history"
+          ],
+          "kind": "provider",
+          "outputs": [
+            "candidate"
+          ],
+          "parallel_safe": true
+        }
+      ],
+      "requirements": [
+        {
+          "capability": "query:command",
+          "kind": "generated"
+        },
+        {
+          "capability": "query:capability",
+          "kind": "generated"
+        },
+        {
+          "capability": "command:?",
+          "kind": "generated"
+        }
+      ],
+      "tests": [
+        {
+          "function": "bigmake_feature_question_mark_verify_suffix_lookup",
+          "id": "question_mark.verify_suffix_lookup",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        },
+        {
+          "function": "bigmake_feature_question_mark_verify_standalone_lookup",
+          "id": "question_mark.verify_standalone_lookup",
+          "inputs": [
+            "action_result"
+          ],
+          "kind": "test",
+          "outputs": [
+            "proof"
+          ]
+        }
+      ],
+      "version": "0.1.0"
+    }
+  ],
+  "operator_count": 39,
+  "schema_version": 1
+}
