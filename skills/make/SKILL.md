@@ -1,11 +1,11 @@
 ---
 name: make
-description: Design make-based systems as fields of composable operators where dependencies are operator inputs, tests are constraint inputs, and targets are certified outputs. Use when reasoning about Makefiles, build graphs, test-driven dependencies, training loops, scoring systems, regression classifiers, sequence classifiers, proof artifacts, or file-based operator pipelines.
+description: Design make-based systems as concrete implementations of the field skill: dependencies are operator inputs, tests are constraint inputs, targets are certified outputs, and files are typed memory. Use when reasoning about Makefiles, build graphs, test-driven dependencies, training loops, scoring systems, regression classifiers, sequence classifiers, proof artifacts, ring-buffer traces, motion signatures, type-orbit files, or file-based operator pipelines.
 ---
 
 # Make Field
 
-Treat a make-based system as a field of operators. A make rule is an operator boundary:
+Treat a make-based system as a concrete implementation of the `field` skill. A make rule is an operator boundary:
 
 ```make
 target: dependency_a dependency_b tests
@@ -17,6 +17,29 @@ Field form:
 ```text
 (dependency_a, dependency_b, tests) -> target
 ```
+
+## Relationship to Field
+
+Apply the `field` skill as the conceptual parent before designing non-trivial make systems. Use this skill when the field needs a file-backed execution substrate.
+
+Map field physics into make mechanics:
+
+| Field concept | Make implementation |
+| --- | --- |
+| operator | rule, script, recipe, or phony target |
+| operator input | prerequisite file or order-only dependency |
+| typed value | file with path, extension, schema, and freshness |
+| type neighborhood | validated artifact guarded by tests or proof stamps |
+| trace | intermediate file, log, captured output, `.fit.json`, `.ring.jsonl`, or `.ok` artifact |
+| ring buffer | bounded recent-history file such as `.field/recent.failures.jsonl` or `.field/recent.bytecode.jsonl` |
+| type orbit | observed path from input file type through operator targets into output file type |
+| motion signature | `.field/motion-signature.json` or `.field/motion/*.json` summarizing trace triples and family mass |
+| archon | local target/script that governs a region such as `.field/`, `build/`, cache, or generated corpus |
+| local loss | failing target, diff, unsupported span, test failure, or low-fit artifact |
+| repair vector | target that masks, regenerates, validates, or routes unstable material |
+| activation distribution | set of tests, targets, and prerequisites repeatedly exercised |
+
+Prefer make graphs that preserve locality and repair paths. Avoid turning the Makefile into a centralized command tree; let small targets, files, proof artifacts, and bounded ring-buffer traces carry the topology.
 
 ## Core Model
 
@@ -33,7 +56,7 @@ Map Make concepts into field concepts:
 | timestamp | freshness / validity |
 | rebuild | recomputation under changed constraints |
 
-Core principle: dependencies are operator requirements, and tests are dependencies too.
+Core principle: make is executable field topology. Dependencies are operator requirements, tests are dependencies too, and files are typed memory surfaces that preserve traces across runs.
 
 A build product should depend not only on source files and tools, but on the tests that define whether the output is valid:
 
@@ -111,13 +134,15 @@ The output is valid only inside the type neighborhood defined by its tests.
 
 ## Scoring and Classification
 
-Use scoring when a make system must choose among candidates:
+Use the `scoring` skill when a make system must choose among candidates:
 
 - which provider satisfies an input
 - which file matches a query
 - which transformation to apply
 - which classifier action to take
 - which generated output is acceptable
+- which motion family a trace belongs to
+- whether observed type-orbit drift needs repair
 
 Prefer regression-first classification:
 
@@ -150,6 +175,25 @@ Field form:
 features + model -> scores
 scores -> selected
 ```
+
+## Motion Signatures
+
+Represent type orbit evidence as scheduled artifacts so make can preserve and compare movement without hard-coding a universal trace format.
+
+A motion-oriented make graph should usually include targets that:
+
+- collect local trace evidence from operators
+- summarize recent movement into a motion signature
+- compare that signature against expected motion families
+- emit a proof or fit artifact that downstream targets can depend on
+
+Field form:
+
+```text
+trace evidence -> motion signature -> motion fit -> proof
+```
+
+Use motion-fit artifacts to preserve expected vs. observed transformation paths. If a route-like value moves into an HTTP failure and then toward a browser-oracle repair, keep that path as typed repair evidence rather than collapsing it into a generic failed target.
 
 ## Sequence Classification
 
@@ -228,52 +272,47 @@ examples -> features -> scores -> selected -> fit -> updated_model
 
 ## Recommended File Layout
 
-```text
-.field/
-  features.jsonl
-  scores.jsonl
-  selected.jsonl
-  fit.json
-  feedback.jsonl
-  model.json
-  poetry.ok
-tools/
-  features.py
-  score.py
-  select.py
-  eval.py
-  train.py
-  apply.py
-tests/
-  poetry/
-    simple_verse.gold.md
-    prose_wrap.gold.md
-```
+Prefer local field directories that make the graph inspectable without prescribing exact names. Useful regions include:
+
+- feature, score, selection, fit, feedback, and model artifacts for learning loops
+- bounded recent-history artifacts for failures, bytecode movement, repairs, and activations
+- trace and motion-signature artifacts when transformation families matter
+- proof or stamp artifacts that certify downstream outputs
+- small operator scripts or tools that keep recipes simple
+- tests or fixtures that define correctness neighborhoods
+
+Choose names and formats that match the project’s language, conventions, and existing topology.
 
 ## Design Rules
 
-1. Keep Make dumb.
-2. Put operator logic in scripts.
-3. Treat files as typed values.
-4. Treat tests as dependencies.
-5. Use proof artifacts to certify outputs.
-6. Make models dependencies too.
-7. Express training as another rule.
-8. Let changed tests invalidate old proofs.
-9. Prefer small operators with explicit inputs and outputs.
-10. Expose ambiguity instead of hiding it.
+1. Treat Make as an executable projection of the field.
+2. Keep Make dumb.
+3. Put operator logic in scripts.
+4. Treat files as typed values and memory-bearing traces.
+5. Use ring-buffer files for bounded local history instead of unbounded global logs.
+6. Preserve motion signatures when tests depend on transformation families or type orbits.
+7. Treat tests as dependencies.
+8. Use proof artifacts to certify outputs.
+9. Make models dependencies too.
+10. Express training as another rule.
+11. Let changed tests invalidate old proofs.
+12. Prefer small operators with explicit inputs and outputs.
+13. Expose ambiguity instead of hiding it.
+14. Keep loss local: failing targets should preserve enough trace to guide repair.
+15. Prefer local repair targets over global clean/rebuild rituals when possible.
 
 ## Output Format
 
 When applying this skill, produce:
 
-1. **Goal**: target output or certified state.
-2. **Operator Graph**: make targets as operator edges.
-3. **Test Dependencies**: tests that define correctness.
-4. **Proof Artifacts**: `.ok`, `.fit.json`, or stamp files.
-5. **Scoring/Training Loop**: if candidate selection is involved.
-6. **Sequence Classifier Design**: if decisions depend on neighboring items.
-7. **Recommendation**: concrete Makefile targets and scripts.
+1. **Field Mapping**: how field operators, typed values, traces, ring buffers, motion signatures, loss, and repair vectors map into make targets/files.
+2. **Goal**: target output or certified state.
+3. **Operator Graph**: make targets as operator edges.
+4. **Test Dependencies**: tests that define correctness.
+5. **Proof Artifacts**: `.ok`, `.fit.json`, or stamp files.
+6. **Scoring/Training Loop**: if candidate selection is involved.
+7. **Sequence Classifier Design**: if decisions depend on neighboring items.
+8. **Recommendation**: concrete Makefile targets and scripts.
 
 ## Key Mantra
 
@@ -286,4 +325,4 @@ stamps = proofs
 models = learned operators
 ```
 
-A make-based field is not just a build system. It is a proof scheduler with file-shaped memory.
+A make-based field is not just a build system. It is a concrete field runtime: a proof scheduler with file-shaped memory, local loss, and repairable topology.

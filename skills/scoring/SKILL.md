@@ -1,6 +1,6 @@
 ---
 name: scoring
-description: Design, review, or improve scoring, ranking, selection, classifier, regression, feedback-loop, or test-driven learning systems. Use when choosing among candidates, ranking providers/actions/packages/files, replacing brittle hand-tuned thresholds, defining feature vectors/loss functions, using tests as supervision, handling sequence classification, or building regression-first selection loops.
+description: Design, review, or improve scoring, ranking, selection, classifier, regression, feedback-loop, motion-family, or test-driven learning systems. Use when choosing among candidates, ranking providers/actions/packages/files, replacing brittle hand-tuned thresholds, defining feature vectors/loss functions, using tests as supervision, handling sequence classification, recognizing transformation families/type orbits/motion signatures, or building regression-first selection loops.
 ---
 
 # Scoring and Feedback Loops
@@ -22,7 +22,7 @@ The loop is intentionally circular:
 5. Retrain or retune from that feedback.
 6. Keep smoke tests so improvements do not break obvious cases.
 
-Key insight: a scorer is just another operator. A training loop is a cycle operator with memory. Tests are not after-the-fact validation; they are the force field that shapes the selection space.
+Key insight: a scorer is just another operator. A training loop is a cycle operator with memory. Tests are not after-the-fact validation; they are the force field that shapes the selection space. For motion-aware systems, the scorer learns type orbits: families of transformations that values tend to follow.
 
 ## Operator Scoring and Learning
 
@@ -43,6 +43,8 @@ Example features:
 - prior success counts
 - side-effect compatibility
 - context/documentation match
+- trace triples and motion-signature family mass
+- expected vs. observed type-orbit drift
 
 ### 2. Scoring Operator
 
@@ -169,6 +171,32 @@ Close the training cycle.
 
 This is a self-improving edge selector.
 
+## Motion Families and Riordan Regressions
+
+Use motion-family scoring when the important signal is not a fixed output but the path a value takes through operators.
+
+Static type captures shape. Motion type captures orbit: what the value tends to become under local operators. Riordan-style regression builders should recognize transformation families from traces, then score whether a new run follows the expected family.
+
+Minimal motion evidence should capture:
+
+- where the value started or which region it occupied
+- which operator or neighborhood acted on it
+- where the output landed
+- how the input and output type distributions changed
+- whether a typed local loss appeared
+- how strongly the observed trace belongs to known transformation families
+
+Keep the representation idiomatic to the host system. It may be a structured trace, a row in a scoring dataset, an event stream, or a proof artifact; the important thing is preserving motion geometry without forcing a universal schema.
+
+A motion-family assertion should compare expected and observed paths:
+
+```text
+expected: RouteSlug -> PayloadUrl -> JsonPayload -> ArticleEvidence
+observed: RouteSlug -> PayloadUrl -> Http404 -> NeedsBrowserOracle
+```
+
+Score this as motion drift, not just failure. Preserve the drift location, operator provenance, and typed loss so the repair system can attach at the broken edge.
+
 ## Tests as Fit
 
 Tests are not checks. They are ground truth operators.
@@ -209,7 +237,7 @@ candidates
   → update scorer
 ```
 
-Tests define the type neighborhood of correctness.
+Tests define the type neighborhood of correctness. Motion-aware tests also define expected orbit families: they validate whether values move through the right operator sequence and loss flow.
 
 ## Sequence-Based Classification
 
@@ -276,6 +304,9 @@ Recommended fields:
 | `candidate_kind` | Package, provider, function, validator, file, action, etc. |
 | `context` | Nearby path, caller, import, current directory, user intent, or domain. |
 | `features` | Machine-readable signals used by the scorer. |
+| `motion_signature` | Trace triples and family mass when scoring motion. |
+| `expected_motion_family` | Expected transformation family or type orbit. |
+| `motion_drift` | Difference between expected and observed operator/type path. |
 | `score` | Numeric score assigned by the current model/rules. |
 | `rank` | Candidate position among alternatives. |
 | `decision` | accepted, rejected, ignored, corrected, failed, succeeded. |
@@ -338,8 +369,8 @@ When reviewing or designing a scorer, produce:
 1. **Decision**: what is being selected.
 2. **Candidates + Features**: candidate list and feature signals.
 3. **Scores**: current ranking and score gaps.
-4. **Selected**: chosen candidate and why.
-5. **Outcome**: accepted, rejected, corrected, failed, succeeded, or test-derived result.
+4. **Selected**: chosen candidate, motion family, or transformation path and why.
+5. **Outcome**: accepted, rejected, corrected, failed, succeeded, motion drift, or test-derived result.
 6. **Update Signal**: target, loss, correction, or threshold change.
 7. **Ambiguity Notes**: where uncertainty remains and whether to ask, test, or learn.
 
